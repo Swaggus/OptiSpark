@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '.data-service-block',
         '.info-block',
         '.highlight-block',
+        '.work-card',
         '.contact-info',
         '.contact-form'
     ];
@@ -84,6 +85,32 @@ document.addEventListener('DOMContentLoaded', () => {
             fadeObserver.observe(el);
         });
     });
+
+    // --- Scale portfolio iframes to emulate desktop / mobile viewports ---
+    // Each preview iframe is rendered at its real logical resolution
+    // (1280px desktop / 390px mobile) then scaled down to fit its device
+    // frame. Scaling keeps the embedded site fully interactive — clicks and
+    // scrolls map correctly onto the scaled iframe.
+    const previewFrames = document.querySelectorAll('.device-screen iframe[data-base-width]');
+
+    function fitPreviewFrames() {
+        previewFrames.forEach(iframe => {
+            const screen = iframe.parentElement;
+            const baseWidth = parseFloat(iframe.dataset.baseWidth);
+            const baseHeight = parseFloat(iframe.dataset.baseHeight);
+            const screenWidth = screen.clientWidth;
+            if (!baseWidth || !screenWidth) return;
+
+            const scale = screenWidth / baseWidth;
+            iframe.style.width = `${baseWidth}px`;
+            iframe.style.height = `${baseHeight}px`;
+            iframe.style.transform = `scale(${scale})`;
+        });
+    }
+
+    fitPreviewFrames();
+    window.addEventListener('load', fitPreviewFrames);
+    window.addEventListener('resize', fitPreviewFrames, { passive: true });
 
     // --- Contact form handler ---
     const contactForm = document.getElementById('contactForm');
